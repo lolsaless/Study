@@ -21,6 +21,7 @@
 | `수위/` | 한강홍수통제소 수위·유량·우량 일자료 | `홍수통제소_수위유량.py` | `홍수통제소.env` (HRFCO_KEY) |
 | `Location_위도경도/` | VWorld 주소 → 위경도(지오코딩) | `vworld_geocoder.py` | `.env` (VWORLD_API_KEY) |
 | `지도/` | 실폭하천 수계지도(6절) | `extract_river_map.py` | 필요 없음 |
+| `하천망분석도/` | VWorld 2D데이터 API `LT_C_WKMSTRM`(하천망, 한강홍수통제소) + `LT_C_WKMSBSN`(표준권역)을 한탄강 범위로 받아 KRF(하천망분석도)처럼 쓸 수 있는지 판정(2026-11-27, 시험 단계) | `하천망_API시험.py` (`--test` → 기본 → `--merge-only`) | 기존 VWorld 키 자동 탐색(이 폴더 `.env` → `Location_위도경도/.env` → `연구사업/analysis_hantan_river/.env`) |
 
 **주제 폴더 공통 틀**: `수집코드.py` / `*.env` / `site_code/`(지점 코드표) / `raw_data/`(받은 그대로, 연도·지점 단위) / `data/`(결합본 + `columns.csv`) / `_backup/`(고치기 전 사본). 새 주제도 이 틀을 따른다.
 
