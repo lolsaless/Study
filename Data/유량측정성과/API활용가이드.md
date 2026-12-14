@@ -10,12 +10,13 @@
 | 요청 주소·변수 이름(`apikey`, `stationCodes`, `pSYY`, `pEYY`, `output`) | 확인(안내문) | 2026-12-10 안내문 |
 | 키 변수 이름이 `apikey`(소문자) | **확인(실제 호출)** | serviceKey 등으로 보내면 `resultCode 10 필수 파라미터(apikey)가 누락` |
 | 결과코드 표 | 확인(안내문) | 아래 |
-| 받은 키(2026-12-10 사용자 제공) | **사용 불가 — 결과코드 31** | `flowMeasurementData`·`waterLevel/stationList` 둘 다 `31 사용할 수 없는 API Key` → 승인대기·비활성일 가능성 |
-| JSON 응답의 실제 모양(행이 어디 있는지, 대소문자) | **미확인** | 키가 막혀 정상 응답을 못 받음. 오류 응답은 `{"response":{"header":{"resultCode","resultMsg"}}}`, 안내문 XML 예시는 `response/result/code·msg, count, list/item`. 코드는 두 모양 모두 읽게 만듦 |
-| 연도 없이 요청하면 전체 기간이 오는지 | 미확인 | 안내문 샘플 URL 은 stationCodes 만 있고 예시 응답이 2008 년 자료 → 전체로 추정 |
+| 받은 키 | **사용 가능(2026-12-14)** | 12-10 에는 결과코드 31(승인대기 등), 12-14 에는 00 정상 |
+| JSON 응답의 실제 모양 | **확인(12-14)** | 정상: `{"result":{"code":"00","msg"},"count":N,"list":[{소문자 열…}],"data"}`, 숫자는 숫자·빈 값은 null. 키 오류: `{"response":{"header":{"resultCode","resultMsg"}}}` |
+| 연도 없이 요청하면 전체 기간이 오는지 | 확인(12-14) | 신천교: 연도 없이 309건, 2010-01-27 ~ 2024-11-15 |
 | stationCodes 에 여러 코드(쉼표)를 넣을 수 있는지 | 미확인 | 코드는 한 곳씩 요청 |
 | 호출 한도 | 미확인 | 결과코드 22 가 나오면 멈추고 다음 날 이어받기 |
-| 연속 호출 시 `HTTP 400 Request Blocked`(HTML) | 관찰(1회) | 몇 번 연속 시험 호출한 뒤 python 요청에 나옴. 원인 미확인 → 요청 간격 `SLEEP_SEC` 0.3초, 실패 시 재시도 간격을 늘림 |
+| `HTTP 400 Request Blocked`(HTML) | **원인 확인(12-14)** | python `requests` 기본 머리글(User-Agent: python-requests/…)이면 항상 막힘. 같은 요청에 수집기 이름을 밝힌 User-Agent(`HEADERS`)를 붙이면 200. 코드는 차단 응답을 재시도하지 않고, 3번 연달아 나오면 멈춤 |
+| 관측소 목록(bsncd=10) | 확인(12-14) | 375곳 |
 
 ## 1. 유량 측정성과
 

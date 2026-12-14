@@ -1,0 +1,16 @@
+﻿column,api_name,설명,단위
+obscd,(요청값),"관측소코드(요청한 stationCodes, 응답에는 없음)",
+obs_name,OBSVTR_NM,지점명,
+date,OBSRVN_YMD,측정 날짜(YYYY-MM-DD),
+t_start,OBSRVN_BGNG_HR,측정 시작 시분(HHMM),
+t_end,OBSRVN_END_HR,측정 종료 시분(HHMM),
+wl_start_m,BGNG_WTLV,시작 수위,m
+wl_end_m,END_WTLV,종료 수위,m
+wl_avg_m,AVG_WTLV,평균 수위,m
+width_m,WR,하폭,m
+area_m2,CRSAR,단면적,m²
+vel_ms,FVLC,평균 유속,m/s
+flow_cms,VLFL,유량,m³/s
+method,MSRMT_MTHD_CN,측정 방법(유속계·ADCP 등),
+ref,REF_LTRT,인용 문헌,
+source,,MULMOA_flowMeasurement,

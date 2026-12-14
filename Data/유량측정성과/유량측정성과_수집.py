@@ -74,6 +74,10 @@ HRFCO_SITE = BASE_DIR.parent / "수위" / "site_code" / "홍수통제소_수위�
 
 API_FLOW = "https://mulmoa.go.kr/api/v1/flowMeasurement/flowMeasurementData"
 API_LIST = "https://mulmoa.go.kr/api/v1/waterLevel/stationList"
+# 물모아 서버는 requests 기본 머리글(User-Agent: python-requests/…)을 'Request Blocked'(HTTP 400)로 막는다(2026-12-14 확인).
+# 이 수집기 이름을 밝히는 머리글을 붙이면 정상(200) 응답이 온다.
+HEADERS = {"User-Agent": "flowmeas-collector/1.0 (research; python)", "Accept": "application/json"}
+MAX_BLOCKED = 3          # 'Request Blocked' 가 연달아 이만큼 나오면 멈춘다(계속 두드리지 않음)
 KEY_NAMES = ["MULMOA_KEY", "MULMOA_API_KEY", "APIKEY", "API_KEY", "KEY"]
 STOP_CODES = {"30": "등록되지 않은 API 키", "31": "사용할 수 없는 API 키(비활성·차단·승인대기)", "22": "호출 한도 초과"}
 
@@ -181,11 +185,13 @@ def call(url: str, params: dict, key: str):
     last = ""
     for i in range(MAX_RETRY):
         try:
-            r = requests.get(url, params={"apikey": key, "output": "json", **params}, timeout=TIMEOUT)
+            r = requests.get(url, params={"apikey": key, "output": "json", **params}, headers=HEADERS, timeout=TIMEOUT)
             text = r.text
             try:
                 js = r.json()
             except ValueError:
+                if "Request Blocked" in text:            # 서버 차단: 다시 보내도 같으므로 바로 돌려줌
+                    return "BLOCKED", f"HTTP {r.status_code} Request Blocked", None, ""
                 last = f"JSON 아님(HTTP {r.status_code}): {text[:200]}"
                 time.sleep(2 * (i + 1))
                 continue
@@ -278,7 +284,7 @@ def fetch_station(obscd: str, key: str, refresh: bool) -> tuple[str, int]:
 
 def collect(codes: list[str], key: str, refresh: bool):
     t0 = time.time()
-    got = empty = skip = fail = 0
+    got = empty = skip = fail = blocked = 0
     for i, c in enumerate(codes, 1):
         code, n = fetch_station(c, key, refresh)
         if code == "skip":
@@ -287,8 +293,14 @@ def collect(codes: list[str], key: str, refresh: bool):
         if code in ("00", ""):
             got += n > 0
             empty += n == 0
+            blocked = 0
         else:
             fail += 1
+            blocked = blocked + 1 if code == "BLOCKED" else 0
+            if blocked >= MAX_BLOCKED:
+                print(f"\n[중단] 서버가 {MAX_BLOCKED}번 연달아 요청을 막았습니다(Request Blocked). 받은 곳은 저장돼 있으니 "
+                      "잠시(몇 시간) 뒤 같은 명령으로 이어 받으세요. 계속되면 SLEEP_SEC 를 늘리세요.")
+                break
             print(f"  [실패] {c}: {code}")
         if i % 20 == 0 or i == len(codes):
             print(f"  {i}/{len(codes)}  자료 있음 {got} · 없음 {empty} · 건너뜀 {skip} · 실패 {fail}  ({time.time() - t0:.0f}초)")
